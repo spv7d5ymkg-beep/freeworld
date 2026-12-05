@@ -7,7 +7,7 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_fxtwitter",
-  "status": "pending",
+  "status": "rejected",
   "created_at": "2026-12-05T14:40:40.962887+08:00",
   "translation": "如果黃仁勳真的是個無可取代的天才，那他為什麼不能在監獄裡設計晶片？\n\n給他一件皮夾克、一臺連線受到監控的電腦、一間最先進的牢房，以及排除涉嫌外國間諜的配偶同房探視。\n\n他可以負責設計晶片，再由其他人來決定晶片的去向。\n\n我們可以保護美國的創新，而不必給我們的創新者一張「免費出獄」卡。\n\n除非我漏看了什麼通知，身為天才能當作叛國罪的抗辯理由？",
   "model": "gemini-flash-latest",
