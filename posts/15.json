@@ -7,11 +7,13 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "pending",
+  "status": "approved",
   "created_at": "2026-12-05T18:39:20.740839+08:00",
   "caption": "為什麼呢",
   "translation": "為什麼黑人這麼討厭亞洲人",
   "model": "gemini-flash-latest",
   "image": "images/15.jpg",
-  "image_sha": "911de712dc671b0f71f06f3b204464d3d660c767"
+  "image_sha": "911de712dc671b0f71f06f3b204464d3d660c767",
+  "approved_at": "2026-12-05T18:39:30.798992+08:00",
+  "post_now": true
 }
