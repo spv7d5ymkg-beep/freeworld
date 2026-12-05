@@ -62,7 +62,7 @@ repo → Settings → Secrets and variables → Actions → **New repository sec
 | `IG_ACCESS_TOKEN` | 第 3 步的粉絲專頁權杖 | 必要 |
 | `IG_USER_ID` | 第 3 步的 Instagram 帳號 ID | 必要 |
 | `GH_ADMIN_TOKEN` | 下面第 5 步的「token B」 | 選用（只有改用 graph.instagram.com 權杖時才需要） |
-| `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/) 免費 API key | 選用（GitHub Models 失敗時的備援） |
+| `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/apikey) 免費 API key | 必要（翻譯用） |
 
 ### 5. 兩個 GitHub token
 GitHub → 右上頭像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token。兩個都選 **Only select repositories → freeworld**：

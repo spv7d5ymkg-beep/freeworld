@@ -8,13 +8,12 @@ min_gap_hours: 3
 
 timezone: Asia/Taipei
 
-# 翻譯模型（GitHub Models，免費），依序嘗試；失敗或被內容過濾擋下時換下一個
-github_models:
-  - openai/gpt-4.1
-  - openai/gpt-4o
-  - openai/gpt-4.1-mini
+# 翻譯模型
+# GitHub Models 目前只回傳「OK」（2026/12 測試），先停用；恢復後可再加回，例如：
+#   - openai/gpt-4.1
+github_models: []
 
-# 備援：Google Gemini 免費版（有設定 GEMINI_API_KEY secret 才會用）
+# 主要翻譯：Google Gemini 免費版（需要 GEMINI_API_KEY secret）
 gemini_model: gemini-flash-latest
 
 # Instagram 發文 API
