@@ -90,7 +90,14 @@ def commit_and_push(paths: list, message: str) -> str:
             break
         except subprocess.CalledProcessError:
             time.sleep(2 + attempt * 3)
-            git("pull", "--rebase")
+            try:
+                git("pull", "--rebase", "-X", "theirs")
+            except subprocess.CalledProcessError:
+                subprocess.run(["git", "rebase", "--abort"], cwd=ROOT, capture_output=True)
+                git("fetch", "origin", "main")
+                git("reset", "--soft", "FETCH_HEAD")
+                git("add", *[str(p) for p in paths])
+                git("commit", "-m", message)
     else:
         raise RuntimeError("git push 失敗")
     return git("rev-parse", "HEAD")
