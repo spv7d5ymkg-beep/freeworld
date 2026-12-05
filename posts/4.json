@@ -7,10 +7,12 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "pending",
+  "status": "approved",
   "created_at": "2026-12-05T14:46:14.558845+08:00",
   "translation": "我還以為黃仁勳是個天才。結果他根本是他媽的白痴。",
   "model": "gemini-flash-latest",
   "image": "images/4.jpg",
-  "image_sha": "f5c35f2aba84b2c9e484d469875a60fc4456edb8"
+  "image_sha": "f5c35f2aba84b2c9e484d469875a60fc4456edb8",
+  "approved_at": "2026-12-05T14:48:03.795906+08:00",
+  "post_now": true
 }
