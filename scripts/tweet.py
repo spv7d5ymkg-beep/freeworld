@@ -114,7 +114,64 @@ def fetch_fxtwitter(handle: str, tweet_id: str) -> dict:
     }
 
 
+def fetch_vxtwitter(handle: str, tweet_id: str) -> dict:
+    r = requests.get(f"https://api.vxtwitter.com/{handle}/status/{tweet_id}", headers=UA, timeout=20)
+    if r.status_code != 200:
+        raise FetchError(f"vxtwitter HTTP {r.status_code}")
+    t = r.json()
+    text = htmllib.unescape(t.get("text") or "")
+    text = TCO_TRAIL_RE.sub("", text).strip()
+    if not text:
+        raise FetchError("vxtwitter 沒有回傳文字")
+    date = None
+    if t.get("date_epoch"):
+        date = zh_date(datetime.fromtimestamp(t["date_epoch"], tz=timezone.utc))
+    return {
+        "name": t.get("user_name") or handle,
+        "text": text,
+        "date": date,
+        "has_media": bool(t.get("mediaURLs") or t.get("media_extended")),
+    }
+
+
+def looks_truncated(text: str) -> bool:
+    """X's embed cuts long posts at ~280 characters and ends them with an ellipsis."""
+    t = text.rstrip()
+    return t.endswith("…") or t.endswith("...") or len(t) >= 270
+
+
 def fetch(handle: str, tweet_id: str) -> dict:
+    errors = []
+    first = None
+    try:
+        first = fetch_oembed(handle, tweet_id)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"fetch_oembed: {e}")
+    if first and first["text"] and not looks_truncated(first["text"]):
+        first.update(handle=handle, url=canonical_url(handle, tweet_id), source="fetch_oembed")
+        return first
+    # Long post (or embed failed): ask the full-text readers, keep the longest text.
+    best = first if first and first["text"] else None
+    for fn in (fetch_fxtwitter, fetch_vxtwitter):
+        try:
+            info = fn(handle, tweet_id)
+            if info["text"] and (best is None or len(info["text"]) > len(best["text"])):
+                info["source"] = fn.__name__
+                if best and best.get("date") and not info.get("date"):
+                    info["date"] = best["date"]
+                best = info
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{fn.__name__}: {e}")
+    if best and best["text"]:
+        best.update(handle=handle, url=canonical_url(handle, tweet_id))
+        best.setdefault("source", "fetch_oembed")
+        if looks_truncated(best["text"]) and best["text"].rstrip().endswith(("…", "...")):
+            best["truncated"] = True
+        return best
+    raise FetchError("；".join(errors) or "沒有文字（可能是純圖片/影片推文）")
+
+
+def _old_fetch(handle: str, tweet_id: str) -> dict:
     errors = []
     for fn in (fetch_oembed, fetch_fxtwitter):
         try:

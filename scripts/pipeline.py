@@ -140,6 +140,8 @@ def render_and_show(n: int, post: dict, heading: str):
     commit_and_push([post_path(n)], f"#{n} 記錄圖片版本")
 
     notes = []
+    if post.get("truncated"):
+        notes.append("✂️ 抓到的原文看起來被截斷了（結尾是「…」），三個來源都拿不到全文。請用 `/edit` 補完整譯文。")
     if post.get("has_media"):
         notes.append("📎 這則推文附有圖片或影片，圖卡上不會出現。請確認只看文字是否還看得懂。")
     if post.get("model"):
@@ -181,6 +183,8 @@ def cmd_prepare(n: int):
         "date": info["date"],
         "original": info["text"],
         "has_media": info["has_media"],
+        "truncated": info.get("truncated", False),
+        "source": info.get("source"),
         "status": "pending",
         "created_at": now().isoformat(),
     }
