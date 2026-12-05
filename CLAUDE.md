@@ -43,6 +43,7 @@ Manifest V3. Adds 「送到自由世界」 as the first item of X's share menu o
 - X changes its DOM often. Prefer `aria-label`, `role` and `data-testid` selectors over class names, and fail quietly (no item) rather than breaking X's page.
 - Never send the token anywhere except `https://api.github.com`.
 - Bump `manifest.json` `version` on every change the owner should reload.
+- Auto-reload (same as the owner's Doomn't extension): after changing extension files, run `date +%s > extension/dev/.stamp`. Open x.com tabs notice within a second, the extension reloads itself and the tab refreshes. `dev/.stamp` is gitignored, so copies from GitHub never auto-reload. This only works when Chrome loads the unpacked extension from this repo's `extension/` folder.
 
 ### Testing the extension
 `extension/tests/test_share_menu.py` loads the unpacked extension in headless Chrome against a fake x.com page whose share menu mirrors X's markup, and a fake GitHub API (no real issues are created):

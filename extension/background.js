@@ -1,3 +1,6 @@
+// Dev auto-reload (only active when extension/dev/.stamp exists; see dev/worker.js).
+importScripts("dev/worker.js");
+
 // Creates a GitHub issue in the freeworld repo; the repo's Actions take it from there.
 const DEFAULTS = { repo: "spv7d5ymkg-beep/freeworld", token: "" };
 const TWEET_RE = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/i;
