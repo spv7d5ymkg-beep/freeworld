@@ -386,6 +386,14 @@ def cmd_publish():
     publish_one(n, post)
 
 
+def cmd_check():
+    uid = os.environ.get("IG_USER_ID") or "me"
+    info = ig("GET", f"/{uid}", fields="username,name")
+    limit = ig("GET", f"/{uid}/content_publishing_limit", fields="quota_usage,config")
+    print(f"✅ 連線成功：@{info.get('username')}（{info.get('name', '')}）")
+    print(f"24 小時內已發文數：{limit}")
+
+
 # ---------- token refresh ----------
 
 def cmd_refresh():
@@ -428,6 +436,8 @@ if __name__ == "__main__":
         cmd_command(int(sys.argv[2]), os.environ.get("COMMENT_BODY", ""))
     elif action == "publish":
         cmd_publish()
+    elif action == "check":
+        cmd_check()
     elif action == "refresh":
         cmd_refresh()
     else:
