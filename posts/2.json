@@ -9,5 +9,6 @@
   "created_at": "2026-12-05T14:36:27.938400+08:00",
   "translation": "如果黃仁勳真的是那麼不可取代的天才，為什麼他不能在監獄裡設計晶片？\n\n給他一件皮衣、一臺連線受到監控的電腦、一間裝置最先進的牢房，還有把涉嫌外國間諜排除在外的伴侶接見。\n\n他可以負責設計晶片，然後由某個人……",
   "model": "gemini-flash-latest",
-  "image": "images/2.jpg"
+  "image": "images/2.jpg",
+  "image_sha": "464f71a00cc357a74a1f1fcb793b19967c6ad4d3"
 }
