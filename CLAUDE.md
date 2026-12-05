@@ -14,7 +14,7 @@ X tweet ──► GitHub issue (body = tweet URL, optional "/now" or "/approve")
               fetch tweet (scripts/tweet.py) → translate (scripts/translate.py) → render (scripts/render.py)
               → commit images/<n>.jpg + posts/<n>.json → comment preview on the issue
               │
-   .github/workflows/command.yml  → owner comments /approve /now /edit /retranslate /reject /retry
+   .github/workflows/command.yml  → owner comments /approve /now /edit /caption /retranslate /reject /retry
    .github/workflows/publish.yml  → cron every 30 min, posts next approved item in config.yml slots
    .github/workflows/check.yml    → manual, read-only Instagram connection check
 ```

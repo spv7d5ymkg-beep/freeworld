@@ -40,6 +40,7 @@ HELP = (
     "- `/approve` 核准，排入下一個發文時段\n"
     "- `/now` 核准並立刻發布（略過時段）\n"
     "- `/edit 新譯文` 用你的譯文重新產生圖片（之後要再 `/approve`）\n"
+    "- `/caption 說明文字` 自訂 Instagram 說明欄（原文連結會自動加在最後；只打 `/caption` 清除）\n"
     "- `/retranslate` 重新翻譯一次\n"
     "- `/reject` 不發，關閉這則\n"
     "- `/retry` 從頭再跑一次（抓推文＋翻譯＋產生圖片）"
@@ -126,6 +127,15 @@ def now() -> datetime:
     return datetime.now(TZ)
 
 
+IG_CAPTION_LIMIT = 2200
+
+
+def build_caption(post: dict) -> str:
+    """Instagram caption: the owner's text (if any), then the original tweet link."""
+    custom = (post.get("caption") or "").strip()
+    return f"{custom}\n\n原文：{post['url']}" if custom else post["url"]
+
+
 # ---------- steps ----------
 
 def render_and_show(n: int, post: dict, heading: str):
@@ -159,7 +169,7 @@ def render_and_show(n: int, post: dict, heading: str):
         f"**原文**（{post['name']} @{post['handle']}）\n\n{quote(post['original'])}\n\n"
         f"**譯文**\n\n{quote(post['translation'])}\n\n"
         + ("\n".join(notes) + "\n\n" if notes else "")
-        + f"說明欄：{post['url']}\n\n{HELP}"
+        + f"**說明欄**\n\n{quote(build_caption(post))}\n\n{HELP}"
     )
     comment(n, body)
     set_label(n, L_PENDING)
@@ -262,6 +272,20 @@ def cmd_command(n: int, body: str):
         post["model"] = "手動"
         post["status"] = "pending"
         render_and_show(n, post, "已更新譯文")
+    elif cmd == "/caption":
+        if post.get("status") == "posted":
+            comment(n, "❌ 這則已經發布了，說明欄無法再改。")
+            return
+        post["caption"] = arg
+        full = build_caption(post)
+        if len(full) > IG_CAPTION_LIMIT:
+            comment(n, f"❌ 說明欄太長（{len(full)} 字，Instagram 上限 {IG_CAPTION_LIMIT} 字，含原文連結）。")
+            return
+        save_post(n, post)
+        commit_and_push([post_path(n)], f"#{n} 更新說明欄")
+        msg = "✏️ 已更新說明欄：" if arg else "✏️ 已清除自訂說明欄，只放原文連結："
+        tail = "" if post.get("status") == "approved" else "\n\n確認沒問題後留言 `/approve` 或 `/now`。"
+        comment(n, f"{msg}\n\n{quote(full)}{tail}")
     elif cmd == "/retranslate":
         try:
             post["translation"], post["model"] = tr.translate(post["name"], post["handle"], post["original"], CFG)
@@ -390,7 +414,7 @@ def instagram_publish(image_url: str, caption: str) -> str:
 
 def publish_one(n: int, post: dict):
     try:
-        link = instagram_publish(raw_url(post["image_sha"], post["image"]), post["url"])
+        link = instagram_publish(raw_url(post["image_sha"], post["image"]), build_caption(post))
     except Exception as e:  # noqa: BLE001
         post["status"] = "failed"
         save_post(n, post)
