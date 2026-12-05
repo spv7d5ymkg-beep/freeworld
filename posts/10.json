@@ -7,10 +7,12 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "pending",
+  "status": "approved",
   "created_at": "2026-12-05T16:11:27.895459+08:00",
   "translation": "去你媽的黃仁勳。\n\n去你媽的中國。\n\n還有你們這些在我的貼文底下為了美國晶片哭夭的中國小王八蛋，也都去你媽的。\n\n如果中國這麼厲害，你們他媽的幹嘛還需要我們的技術？\n\n為什麼你們老是在抄襲、老是想從美國偷東西？？？\n\n自己去搞定你們自己的爛事。",
   "model": "gemini-flash-latest",
   "image": "images/10.jpg",
-  "image_sha": "0a181e3a97f87e9be635d13c95d5bc63d300b270"
+  "image_sha": "0a181e3a97f87e9be635d13c95d5bc63d300b270",
+  "approved_at": "2026-12-05T16:12:22.999088+08:00",
+  "post_now": true
 }
