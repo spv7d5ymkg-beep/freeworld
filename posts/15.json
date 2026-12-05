@@ -12,5 +12,6 @@
   "caption": "為什麼呢",
   "translation": "為什麼黑人這麼討厭亞洲人",
   "model": "gemini-flash-latest",
-  "image": "images/15.jpg"
+  "image": "images/15.jpg",
+  "image_sha": "911de712dc671b0f71f06f3b204464d3d660c767"
 }
