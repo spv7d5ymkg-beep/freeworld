@@ -41,7 +41,8 @@ HELP = (
     "- `/now` 核准並立刻發布（略過時段）\n"
     "- `/edit 新譯文` 用你的譯文重新產生圖片（之後要再 `/approve`）\n"
     "- `/retranslate` 重新翻譯一次\n"
-    "- `/reject` 不發，關閉這則"
+    "- `/reject` 不發，關閉這則\n"
+    "- `/retry` 從頭再跑一次（抓推文＋翻譯＋產生圖片）"
 )
 
 
@@ -208,8 +209,11 @@ def cmd_command(n: int, body: str):
     cmd = cmd.lower()
     arg = (arg + ("\n" + rest if rest else "")).strip()
 
+    if cmd == "/retry":
+        cmd_prepare(n)
+        return
     if not post_path(n).exists():
-        comment(n, "❌ 這則還沒有預覽資料。")
+        comment(n, "❌ 這則還沒有預覽資料。留言 `/retry` 重新產生。")
         return
     post = load_post(n)
 
@@ -428,12 +432,27 @@ def cmd_refresh():
     print(f"Token 已更新，有效 {days} 天")
 
 
+def report_crash(n: int, err: Exception):
+    import traceback
+    tb = "".join(traceback.format_exception(err))[-1500:]
+    try:
+        comment(n, f"❌ 處理時發生錯誤，留言 `/retry` 可重試：\n```\n{tb}\n```")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 if __name__ == "__main__":
     action = sys.argv[1]
-    if action == "prepare":
-        cmd_prepare(int(sys.argv[2]))
-    elif action == "command":
-        cmd_command(int(sys.argv[2]), os.environ.get("COMMENT_BODY", ""))
+    if action in ("prepare", "command"):
+        num = int(sys.argv[2])
+        try:
+            if action == "prepare":
+                cmd_prepare(num)
+            else:
+                cmd_command(num, os.environ.get("COMMENT_BODY", ""))
+        except Exception as e:  # noqa: BLE001
+            report_crash(num, e)
+            raise
     elif action == "publish":
         cmd_publish()
     elif action == "check":

@@ -32,7 +32,12 @@ def via_github_models(model: str, name: str, handle: str, text: str) -> str:
         raise TranslateError("沒有 GITHUB_TOKEN")
     r = requests.post(
         "https://models.github.ai/inference/chat/completions",
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
         json={
             "model": model,
             "temperature": 0.3,
@@ -44,8 +49,12 @@ def via_github_models(model: str, name: str, handle: str, text: str) -> str:
         timeout=90,
     )
     if r.status_code != 200:
-        raise TranslateError(f"{model}: HTTP {r.status_code} {r.text[:200]}")
-    choice = r.json()["choices"][0]
+        raise TranslateError(f"{model}: HTTP {r.status_code} {r.text[:300]}")
+    try:
+        choice = r.json()["choices"][0]
+    except Exception:  # noqa: BLE001
+        ctype = r.headers.get("content-type", "")
+        raise TranslateError(f"{model}: 無法解析回應（{ctype}）：{r.text[:300]!r}")
     if choice.get("finish_reason") == "content_filter":
         raise TranslateError(f"{model}: 被內容過濾擋下")
     out = (choice.get("message") or {}).get("content") or ""
@@ -77,7 +86,10 @@ def via_gemini(model: str, name: str, handle: str, text: str) -> str:
     )
     if r.status_code != 200:
         raise TranslateError(f"gemini: HTTP {r.status_code} {r.text[:200]}")
-    cands = r.json().get("candidates") or []
+    try:
+        cands = r.json().get("candidates") or []
+    except Exception:  # noqa: BLE001
+        raise TranslateError(f"gemini: 無法解析回應：{r.text[:300]!r}")
     parts = (cands[0].get("content") or {}).get("parts") if cands else None
     if not parts:
         raise TranslateError("gemini: 被安全過濾擋下或空白回應")
@@ -99,12 +111,12 @@ def translate(name: str, handle: str, text: str, cfg: dict) -> tuple[str, str]:
     for model in cfg.get("github_models", []):
         try:
             return to_taiwan(via_github_models(model, name, handle, text)), model
-        except TranslateError as e:
+        except Exception as e:  # noqa: BLE001
             errors.append(str(e))
     gm = cfg.get("gemini_model")
     if gm:
         try:
             return to_taiwan(via_gemini(gm, name, handle, text)), gm
-        except TranslateError as e:
+        except Exception as e:  # noqa: BLE001
             errors.append(str(e))
     raise TranslateError("\n".join(errors))
