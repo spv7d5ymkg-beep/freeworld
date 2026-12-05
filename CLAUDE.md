@@ -33,7 +33,7 @@ X tweet ──► GitHub issue (body = tweet URL, optional "/now" or "/approve")
 Manifest V3. Adds 「送到自由世界」 as the first item of X's share menu on each tweet. Picking it opens a confirm panel: 先預覽 / 直接發 / 取消. It creates a GitHub issue via the REST API using a fine-grained token (Issues: read & write on this repo only) that the user pastes into the options page; it is stored in `chrome.storage.local`.
 
 - `content.js` – remembers which tweet's share button was clicked (capture-phase click listener matching `aria-label` /share|分享/), watches for `[role=menu]`, clones X's first `menuitem` for styling and prepends ours. Only injects into a menu opened within 3 s of a share click.
-- `background.js` – `sendTweet(url, now)` → `POST /repos/{repo}/issues`; also a right-click menu on tweet links (always preview).
+- `background.js` – `sendTweet(url, now, caption)` → `POST /repos/{repo}/issues` (caption goes after a `/caption` line in the body); also a right-click menu on tweet links (always preview).
 - `popup.*` – toolbar popup for the tweet in the current tab.
 - `options.*` – token + repo settings, with a read-only "測試連線".
 
