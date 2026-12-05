@@ -1,0 +1,110 @@
+"""Translate a tweet into Traditional Chinese for Taiwanese readers, using free model tiers."""
+import os
+
+import requests
+
+SYSTEM_PROMPT = """你是專業譯者，負責把社群貼文翻譯成給台灣讀者看的繁體中文。
+
+規則：
+1. 只輸出譯文本身。不要加前言、註解、引號或「譯文：」之類的標籤。
+2. 使用台灣正體字與台灣用語，絕對不要用中國大陸用語。例如：影片（非視頻）、品質（非質量）、網路（非網絡）、軟體（非軟件）、訊息（非信息）、資訊、程式、伺服器、計程車、優質、水準。
+3. 人名、國名、地名用台灣慣用譯名：川普、拜登、普丁、澤倫斯基、馬斯克、紐西蘭、雪梨、義大利。不認識的一般使用者名稱保留原文。
+4. 標點用台灣全形標點，引號用「」與『』。
+5. 忠實呈現原文的語氣和強度。髒話、侮辱、歧視性字眼，要用台灣讀者聽得懂、強度相當的說法。不要淡化，也不要加重。
+6. 不要加入原文沒有的資訊、解釋或評論。
+7. 網址、@帳號、#標籤保留原樣；表情符號保留在原本的位置。
+8. 網路縮寫和迷因（lol、lmao、based、cope 等）翻成台灣網路上自然的說法。
+9. 保留原文的分段。
+10. 如果原文本來就是中文，改成台灣正體字與台灣用語即可。"""
+
+
+class TranslateError(Exception):
+    pass
+
+
+def _user_prompt(name: str, handle: str, text: str) -> str:
+    return f"作者：{name}（@{handle}）\n\n原文：\n{text}"
+
+
+def via_github_models(model: str, name: str, handle: str, text: str) -> str:
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise TranslateError("沒有 GITHUB_TOKEN")
+    r = requests.post(
+        "https://models.github.ai/inference/chat/completions",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        json={
+            "model": model,
+            "temperature": 0.3,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": _user_prompt(name, handle, text)},
+            ],
+        },
+        timeout=90,
+    )
+    if r.status_code != 200:
+        raise TranslateError(f"{model}: HTTP {r.status_code} {r.text[:200]}")
+    choice = r.json()["choices"][0]
+    if choice.get("finish_reason") == "content_filter":
+        raise TranslateError(f"{model}: 被內容過濾擋下")
+    out = (choice.get("message") or {}).get("content") or ""
+    if not out.strip():
+        raise TranslateError(f"{model}: 空白回應")
+    return out.strip()
+
+
+def via_gemini(model: str, name: str, handle: str, text: str) -> str:
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise TranslateError("沒有設定 GEMINI_API_KEY")
+    cats = [
+        "HARM_CATEGORY_HARASSMENT",
+        "HARM_CATEGORY_HATE_SPEECH",
+        "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+        "HARM_CATEGORY_DANGEROUS_CONTENT",
+    ]
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+        json={
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": _user_prompt(name, handle, text)}]}],
+            "generationConfig": {"temperature": 0.3},
+            "safetySettings": [{"category": c, "threshold": "BLOCK_NONE"} for c in cats],
+        },
+        timeout=90,
+    )
+    if r.status_code != 200:
+        raise TranslateError(f"gemini: HTTP {r.status_code} {r.text[:200]}")
+    cands = r.json().get("candidates") or []
+    parts = (cands[0].get("content") or {}).get("parts") if cands else None
+    if not parts:
+        raise TranslateError("gemini: 被安全過濾擋下或空白回應")
+    return "".join(p.get("text", "") for p in parts).strip()
+
+
+def to_taiwan(text: str) -> str:
+    """Safety net: convert any stray simplified characters to Taiwan traditional."""
+    try:
+        from opencc import OpenCC
+    except ImportError:
+        return text
+    return OpenCC("s2twp").convert(text)
+
+
+def translate(name: str, handle: str, text: str, cfg: dict) -> tuple[str, str]:
+    """Return (translation, model_used). Raises TranslateError if every option fails."""
+    errors = []
+    for model in cfg.get("github_models", []):
+        try:
+            return to_taiwan(via_github_models(model, name, handle, text)), model
+        except TranslateError as e:
+            errors.append(str(e))
+    gm = cfg.get("gemini_model")
+    if gm:
+        try:
+            return to_taiwan(via_gemini(gm, name, handle, text)), gm
+        except TranslateError as e:
+            errors.append(str(e))
+    raise TranslateError("\n".join(errors))

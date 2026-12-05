@@ -1,0 +1,21 @@
+# 自由世界 @freeworld.tw — 發文設定
+
+# 每天的發文時段（台灣時間）。佇列裡有已核准的貼文時，每個時段最多發一篇。
+slots: ["08:00", "12:00", "18:00", "21:00"]
+
+# 兩篇貼文之間至少間隔幾小時
+min_gap_hours: 3
+
+timezone: Asia/Taipei
+
+# 翻譯模型（GitHub Models，免費），依序嘗試；失敗或被內容過濾擋下時換下一個
+github_models:
+  - openai/gpt-4.1
+  - openai/gpt-4o
+  - openai/gpt-4.1-mini
+
+# 備援：Google Gemini 免費版（有設定 GEMINI_API_KEY secret 才會用）
+gemini_model: gemini-flash-latest
+
+# Instagram Graph API 版本（Meta 每個版本約支援兩年，過期時改成較新的版本號）
+ig_api_version: v23.0

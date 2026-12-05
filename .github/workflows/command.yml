@@ -1,0 +1,42 @@
+name: 審核指令
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+jobs:
+  command:
+    # 只接受你本人在 issue 裡留的、以 / 開頭的指令
+    if: >-
+      github.event.comment.user.login == github.repository_owner &&
+      !github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 安裝套件與字型
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+          python -m playwright install --with-deps chromium
+      - name: 設定 git
+        run: |
+          git config user.name "freeworld-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 執行指令
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python scripts/pipeline.py command ${{ github.event.issue.number }}

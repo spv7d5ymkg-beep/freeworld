@@ -1,0 +1,36 @@
+name: 產生預覽
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+jobs:
+  prepare:
+    # 只處理你自己開的 issue，別人開的一律忽略
+    if: github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 安裝套件與字型
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+          python -m playwright install --with-deps chromium
+      - name: 設定 git
+        run: |
+          git config user.name "freeworld-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: 抓推文、翻譯、產生圖片
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/pipeline.py prepare ${{ github.event.issue.number }}

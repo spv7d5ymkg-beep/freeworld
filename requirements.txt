@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+playwright
+pillow
+pyyaml
+pynacl
+opencc
