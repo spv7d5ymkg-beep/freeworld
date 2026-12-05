@@ -169,9 +169,21 @@ def quote(text: str) -> str:
     return "\n".join("> " + line if line else ">" for line in text.splitlines())
 
 
+AUTO_RE = __import__("re").compile(r"(?<![\w/])/(now|approve)\b", __import__("re").IGNORECASE)
+
+
+def auto_command(text: str):
+    """'/now' or '/approve' typed in the new issue itself (outside the tweet link)."""
+    cleaned = __import__("re").sub(r"https?://\S+", " ", text or "")
+    m = AUTO_RE.search(cleaned)
+    return f"/{m.group(1).lower()}" if m else None
+
+
 def cmd_prepare(n: int):
     issue = gh("GET", f"/repos/{REPO}/issues/{n}")
-    found = tw.find_tweet(f"{issue.get('title') or ''}\n{issue.get('body') or ''}")
+    issue_text = f"{issue.get('title') or ''}\n{issue.get('body') or ''}"
+    auto = auto_command(issue_text)
+    found = tw.find_tweet(issue_text)
     if not found:
         comment(n, "❌ 找不到推文連結（需要 x.com 或 twitter.com 的 /status/ 連結）。")
         close_issue(n, "not_planned")
@@ -209,6 +221,20 @@ def cmd_prepare(n: int):
         set_label(n, L_PENDING)
         return
     render_and_show(n, post, "預覽")
+    if auto:
+        post = load_post(n)
+        blockers = []
+        if not post.get("image_sha"):
+            blockers.append("圖片沒有產生成功（可能譯文太長）")
+        if post.get("truncated"):
+            blockers.append("原文可能被截斷")
+        if post.get("has_media"):
+            blockers.append("推文附有圖片／影片，圖卡上看不到")
+        if blockers:
+            comment(n, f"⏸️ 你要求 `{auto}`，但這則需要先人工確認：" + "、".join(blockers)
+                    + f"。\n確認預覽沒問題後，留言 `{auto}` 即可。")
+            return
+        cmd_command(n, auto)
 
 
 def cmd_command(n: int, body: str):
