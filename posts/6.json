@@ -1,0 +1,15 @@
+{
+  "url": "https://x.com/pink_tribble/status/2128673921469923613",
+  "name": "Буханка",
+  "handle": "pink_tribble",
+  "date": "2026年12月4日",
+  "original": "Че то японцы в твиттере такие мерзкие, какие комментарии от них не увижу там одни хамские высеры вообще на любую тему 🫤",
+  "has_media": false,
+  "truncated": false,
+  "source": "fetch_oembed",
+  "status": "pending",
+  "created_at": "2026-12-05T15:40:28.533446+08:00",
+  "translation": "推特上的日本人怎麼這麼噁心啊，每次看到他們的留言，隨便什麼話題底下全都是粗魯無禮的垃圾發言 🫤",
+  "model": "gemini-flash-latest",
+  "image": "images/6.jpg"
+}
