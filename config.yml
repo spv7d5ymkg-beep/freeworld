@@ -14,7 +14,10 @@ timezone: Asia/Taipei
 github_models: []
 
 # 主要翻譯：Google Gemini 免費版（需要 GEMINI_API_KEY secret）
-gemini_model: gemini-flash-latest
+# 依序嘗試；遇到過載、逾時會自動重試 3 次（間隔 8、16 秒），再換下一個模型
+gemini_models:
+  - gemini-flash-latest
+  - gemini-flash-lite-latest
 
 # Instagram 發文 API
 # graph.facebook.com：用 Facebook 粉絲專頁權杖（不會過期，需要 IG_USER_ID）

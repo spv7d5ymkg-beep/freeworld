@@ -82,10 +82,10 @@ def via_gemini(model: str, name: str, handle: str, text: str) -> str:
             "generationConfig": {"temperature": 0.3},
             "safetySettings": [{"category": c, "threshold": "BLOCK_NONE"} for c in cats],
         },
-        timeout=90,
+        timeout=60,
     )
     if r.status_code != 200:
-        raise TranslateError(f"gemini: HTTP {r.status_code} {r.text[:200]}")
+        raise TranslateError(f"{model}: HTTP {r.status_code} {r.text[:200]}")
     try:
         cands = r.json().get("candidates") or []
     except Exception:  # noqa: BLE001
@@ -94,6 +94,25 @@ def via_gemini(model: str, name: str, handle: str, text: str) -> str:
     if not parts:
         raise TranslateError("gemini: 被安全過濾擋下或空白回應")
     return "".join(p.get("text", "") for p in parts).strip()
+
+
+RETRYABLE = ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "timed out", "Timeout", "Connection")
+
+
+def with_retries(fn, *args, attempts: int = 3):
+    """Retry temporary failures (overload, rate limit, timeout) with growing waits."""
+    import time
+    last = None
+    for i in range(attempts):
+        try:
+            return fn(*args)
+        except Exception as e:  # noqa: BLE001
+            last = e
+            msg = str(e)
+            if not any(k in msg for k in RETRYABLE) or i == attempts - 1:
+                break
+            time.sleep(8 * (i + 1))
+    raise TranslateError(str(last))
 
 
 def to_taiwan(text: str) -> str:
@@ -113,10 +132,10 @@ def translate(name: str, handle: str, text: str, cfg: dict) -> tuple[str, str]:
             return to_taiwan(via_github_models(model, name, handle, text)), model
         except Exception as e:  # noqa: BLE001
             errors.append(str(e))
-    gm = cfg.get("gemini_model")
-    if gm:
+    gemini_models = cfg.get("gemini_models") or ([cfg["gemini_model"]] if cfg.get("gemini_model") else [])
+    for gm in gemini_models:
         try:
-            return to_taiwan(via_gemini(gm, name, handle, text)), gm
+            return to_taiwan(with_retries(via_gemini, gm, name, handle, text)), gm
         except Exception as e:  # noqa: BLE001
-            errors.append(str(e))
+            errors.append(str(e)[:400])
     raise TranslateError("\n".join(errors))
