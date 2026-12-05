@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "送到自由世界",
+  "version": "1.0.0",
+  "description": "在 X 的每則推文加上「送到自由世界」按鈕，一鍵送進 @freeworld.tw 的翻譯發文流程。",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "contextMenus", "activeTab"],
+  "host_permissions": ["https://api.github.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*", "https://mobile.x.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "送到自由世界" },
+  "options_page": "options.html"
+}

@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: #15202b;
+  color: #fff;
+  font: 14px/1.5 "Noto Sans TC", "PingFang TC", -apple-system, sans-serif;
+}
+.popup { width: 280px; padding: 16px; }
+.options { max-width: 480px; margin: 40px auto; padding: 0 20px; }
+h1 { font-size: 20px; margin: 0 0 24px; }
+.brand { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.muted { color: #8899a6; font-size: 12px; word-break: break-all; }
+label { display: block; font-weight: 700; margin: 16px 0 6px; }
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #38444d;
+  background: #192734;
+  color: #fff;
+  font: inherit;
+}
+.row { display: flex; gap: 8px; margin-top: 14px; }
+button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid #536471;
+  background: transparent;
+  color: #fff;
+  font: 700 14px/1 inherit;
+  cursor: pointer;
+}
+button.primary { background: #fff; color: #0f1419; border-color: #fff; }
+button.danger { background: #f4212e; border-color: #f4212e; }
+button:disabled { opacity: 0.5; cursor: default; }
+.status { margin-top: 12px; min-height: 20px; font-size: 13px; }
+.status.ok { color: #00ba7c; }
+.status.err { color: #f4212e; }
+.link { display: inline-block; margin-top: 12px; color: #1d9bf0; font-size: 12px; text-decoration: none; }

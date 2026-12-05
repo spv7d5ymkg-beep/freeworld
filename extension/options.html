@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>送到自由世界 設定</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <h1>送到自由世界 設定</h1>
+
+  <label for="token">GitHub token</label>
+  <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+  <p class="muted">用 <b>freeworld-iphone-shortcut</b> 那個 token（只能在 freeworld 開 issue）。只存在這台電腦的 Chrome 裡。</p>
+
+  <label for="repo">Repo</label>
+  <input id="repo" type="text" placeholder="owner/repo">
+
+  <div class="row">
+    <button id="save" class="primary">儲存</button>
+    <button id="test">測試連線</button>
+  </div>
+  <div id="status" class="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>
