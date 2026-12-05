@@ -7,7 +7,7 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "approved",
+  "status": "failed",
   "created_at": "2026-12-05T15:47:37.735636+08:00",
   "translation": "我真不敢相信黃仁勳竟然資助了導致 COVID-19 的武漢實驗室研究，還企圖透過《自然醫學》期刊的科學家發表他的觀點來洗白、掩蓋真相，甚至在全國電視節目上公然說謊。他對國家安全是一大威脅，早該被抓去關了。",
   "model": "gemini-flash-lite-latest",
