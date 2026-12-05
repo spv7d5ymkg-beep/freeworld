@@ -7,10 +7,12 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "pending",
+  "status": "approved",
   "created_at": "2026-12-05T15:53:55.037035+08:00",
   "translation": "如果黃仁勳曾在艾普斯坦島上販運並性侵幼童，整個美國參議院早就完全放過他了。",
   "model": "gemini-flash-latest",
   "image": "images/8.jpg",
-  "image_sha": "c9061dc35f8874194472d85a5a98ad5194556a7b"
+  "image_sha": "c9061dc35f8874194472d85a5a98ad5194556a7b",
+  "approved_at": "2026-12-05T15:54:22.712684+08:00",
+  "post_now": true
 }
