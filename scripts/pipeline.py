@@ -313,7 +313,7 @@ def approved_queue() -> list:
 # ---------- Instagram ----------
 
 def ig(method: str, path: str, **params):
-    base = f"https://graph.instagram.com/{CFG.get('ig_api_version', 'v23.0')}"
+    base = f"https://{CFG.get('ig_api_host', 'graph.facebook.com')}/{CFG.get('ig_api_version', 'v27.0')}"
     params["access_token"] = os.environ["IG_ACCESS_TOKEN"]
     if method == "GET":
         r = requests.get(f"{base}{path}", params=params, timeout=60)
@@ -326,7 +326,12 @@ def ig(method: str, path: str, **params):
 
 
 def instagram_publish(image_url: str, caption: str) -> str:
-    uid = os.environ.get("IG_USER_ID") or "me"
+    uid = os.environ.get("IG_USER_ID")
+    if not uid:
+        if CFG.get("ig_api_host") == "graph.instagram.com":
+            uid = "me"
+        else:
+            raise RuntimeError("沒有設定 IG_USER_ID secret（Instagram 帳號 ID）")
     container = ig("POST", f"/{uid}/media", image_url=image_url, caption=caption)["id"]
     for _ in range(30):
         status = ig("GET", f"/{container}", fields="status_code").get("status_code")
@@ -388,6 +393,9 @@ def cmd_refresh():
 
     from nacl import encoding, public
 
+    if CFG.get("ig_api_host", "graph.facebook.com") != "graph.instagram.com":
+        print("使用 Facebook 粉絲專頁權杖：不會過期，不需要更新。")
+        return
     r = requests.get(
         "https://graph.instagram.com/refresh_access_token",
         params={"grant_type": "ig_refresh_token", "access_token": os.environ["IG_ACCESS_TOKEN"]},

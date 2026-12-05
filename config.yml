@@ -17,5 +17,9 @@ github_models:
 # 備援：Google Gemini 免費版（有設定 GEMINI_API_KEY secret 才會用）
 gemini_model: gemini-flash-latest
 
-# Instagram Graph API 版本（Meta 每個版本約支援兩年，過期時改成較新的版本號）
-ig_api_version: v23.0
+# Instagram 發文 API
+# graph.facebook.com：用 Facebook 粉絲專頁權杖（不會過期，需要 IG_USER_ID）
+# graph.instagram.com：用 Instagram 用戶權杖（60 天過期，會每週自動更新）
+ig_api_host: graph.facebook.com
+# API 版本（Meta 每個版本約支援兩年，過期時改成較新的版本號）
+ig_api_version: v27.0

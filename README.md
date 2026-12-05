@@ -15,7 +15,7 @@
    | `/retranslate` | 重新翻譯 |
    | `/reject` | 不發，關閉 |
 4. **發布**：每 30 分鐘檢查佇列，在 `config.yml` 設定的時段（預設 08:00、12:00、18:00、21:00）各發一篇，兩篇至少隔 3 小時。說明欄只放原推文連結。發布後 issue 會附上 Instagram 連結並自動關閉。
-5. **維護**：每週自動更新 Instagram token（token 60 天過期）。
+5. **維護**：粉絲專頁權杖不會過期；每週的 token 更新工作會自動略過。
 
 只有你本人開的 issue、你本人留的指令會被執行。別人在公開 repo 開 issue 或留言都會被忽略。
 
@@ -39,26 +39,30 @@
    - 網頁上傳：repo 頁面 → Add file → Upload files，把整個資料夾內容拖進去。macOS Finder 預設隱藏 `.github`，按 `Cmd + Shift + .` 顯示。
 3. Settings → Actions → General → Workflow permissions 選 **Read and write permissions**，儲存。
 
-### 3. Meta 開發者 App（拿 Instagram token）
-需要一個 Facebook 帳號來登入開發者後台。
-1. 到 [developers.facebook.com](https://developers.facebook.com/) → 我的應用程式 → **建立應用程式**。
-2. 使用案例選 **管理 Instagram 上的訊息和內容**（Manage messaging & content on Instagram），類型選商業（Business）。
-3. 進入 App 後台 → 左側 **Instagram → API setup with Instagram business login**。
-4. 在「Generate access tokens」區塊 → **Add account** → 登入 @freeworld.tw → 允許權限（需要 `instagram_business_basic` 和 `instagram_business_content_publish`）。
-5. 帳號旁按 **Generate token** → 複製 token。這是 60 天有效的長期 token。
-6. App 維持「開發中」模式即可，只發自己的帳號不需要送審。
+### 3. Meta 開發者 App 與發文權杖（Facebook 粉絲專頁路線）
+Meta 已停用新 App 的「Instagram 登入」權杖產生方式，所以改走粉絲專頁路線。權杖不會過期。
+1. 用個人 Facebook 帳號註冊 [Meta for Developers](https://developers.facebook.com/)，建立 App（已完成：`freeworld-poster`），使用案例選「管理 Instagram 的訊息和內容」。
+2. 建立商家資產管理組合（已完成：「自由世界」）。
+3. 建立 Facebook 粉絲專頁（已完成：「自由世界 Free World」），在粉絲專頁設定 → 已連結的帳號 → **Instagram → 連結帳號**，登入 @freeworld.tw 並確認。
+4. App 後台 → 使用案例 → 自訂 → **含有 Facebook 登入的 API 設定** → **Add required content permissions**（已完成）。
+5. [圖形 API 測試工具](https://developers.facebook.com/tools/explorer/) 選 `freeworld-poster`，權限加入 `instagram_basic`、`instagram_content_publish`、`pages_show_list`、`pages_read_engagement`、`business_management` → **Generate Access Token**，在彈出視窗選「自由世界 Free World」粉絲專頁與 @freeworld.tw。
+6. 把這個短期權杖貼到 [存取權杖偵錯工具](https://developers.facebook.com/tools/debug/accesstoken/) → **延長存取權杖**，得到長期用戶權杖。
+7. 回到圖形 API 測試工具，把長期權杖貼進「存取權杖」欄，查詢
+   `me/accounts?fields=name,access_token,instagram_business_account`
+   - `access_token` 是**粉絲專頁權杖**（從長期用戶權杖取得，不會過期）→ 存成 secret `IG_ACCESS_TOKEN`
+   - `instagram_business_account.id` → 存成 secret `IG_USER_ID`
 
-> Meta 後台介面常改版，按鈕名稱可能和上面略有不同。找不到時截圖給我。
+> Meta 後台介面常改版，按鈕名稱可能和上面略有不同。
 
 ### 4. GitHub Secrets
 repo → Settings → Secrets and variables → Actions → **New repository secret**：
 
 | 名稱 | 內容 | 必要？ |
 |---|---|---|
-| `IG_ACCESS_TOKEN` | 第 3 步複製的 Instagram token | 必要 |
-| `GH_ADMIN_TOKEN` | 下面第 5 步的「token B」 | 必要（自動更新 token 用） |
+| `IG_ACCESS_TOKEN` | 第 3 步的粉絲專頁權杖 | 必要 |
+| `IG_USER_ID` | 第 3 步的 Instagram 帳號 ID | 必要 |
+| `GH_ADMIN_TOKEN` | 下面第 5 步的「token B」 | 選用（只有改用 graph.instagram.com 權杖時才需要） |
 | `GEMINI_API_KEY` | [aistudio.google.com](https://aistudio.google.com/) 免費 API key | 選用（GitHub Models 失敗時的備援） |
-| `IG_USER_ID` | 不用填，預設用 `me` | 不用 |
 
 ### 5. 兩個 GitHub token
 GitHub → 右上頭像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token。兩個都選 **Only select repositories → freeworld**：
