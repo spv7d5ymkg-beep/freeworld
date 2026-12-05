@@ -47,6 +47,16 @@ with sync_playwright() as p:
     pg.screenshot(path="/tmp/menu_panel.png")
     pg.click(".fw-preview"); pg.wait_for_selector(".fw-toast", timeout=8000)
     print("toast:", pg.inner_text(".fw-toast")); print("payload:", created)
+    assert created[-1]["body"] == "https://x.com/kyliejanekremer/status/2128864672518475859", created[-1]
+    # caption typed in the panel goes into the issue after a /caption line
+    pg.evaluate("document.querySelectorAll('.fw-toast').forEach(t => t.remove())")
+    pg.click("#share"); pg.wait_for_selector(".fw-menu-item", timeout=5000)
+    pg.click(".fw-menu-item"); pg.wait_for_selector(".fw-caption")
+    pg.fill(".fw-caption", "第一行 /now\n#自由世界")
+    pg.click(".fw-preview"); pg.wait_for_selector(".fw-toast", timeout=8000)
+    print("caption payload:", created[-1])
+    assert created[-1]["body"] == "https://x.com/kyliejanekremer/status/2128864672518475859\n\n/caption\n第一行 /now\n#自由世界", created[-1]
+    assert created[-1]["title"] == "推文", created[-1]
     # a menu NOT opened from share (e.g. "More" menu) must not get the item
     pg.evaluate("document.getElementById('layers').innerHTML='<div role=menu><div role=menuitem><span>Mute</span></div></div>'")
     pg.wait_for_timeout(3500)

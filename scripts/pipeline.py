@@ -182,6 +182,25 @@ def quote(text: str) -> str:
 AUTO_RE = __import__("re").compile(r"(?<![\w/])/(now|approve)\b", __import__("re").IGNORECASE)
 
 
+CAPTION_RE = __import__("re").compile(r"^[ \t]*/caption\b[ \t]*", __import__("re").IGNORECASE | __import__("re").MULTILINE)
+
+
+def split_caption(text: str):
+    """Split an issue body at a line starting with '/caption'. Returns (rest, caption or None).
+
+    Everything after '/caption' is the caption, so words like '/now' inside it
+    are never treated as commands.
+    """
+    m = CAPTION_RE.search(text or "")
+    if not m:
+        return text or "", None
+    return text[: m.start()], text[m.end():].strip()
+
+
+def caption_too_long(post: dict) -> bool:
+    return len(build_caption(post)) > IG_CAPTION_LIMIT
+
+
 def auto_command(text: str):
     """'/now' or '/approve' typed in the new issue itself (outside the tweet link)."""
     cleaned = __import__("re").sub(r"https?://\S+", " ", text or "")
@@ -191,8 +210,11 @@ def auto_command(text: str):
 
 def cmd_prepare(n: int):
     issue = gh("GET", f"/repos/{REPO}/issues/{n}")
-    issue_text = f"{issue.get('title') or ''}\n{issue.get('body') or ''}"
+    body, caption = split_caption(issue.get("body") or "")
+    issue_text = f"{issue.get('title') or ''}\n{body}"
     auto = auto_command(issue_text)
+    if caption is None and post_path(n).exists():  # /retry keeps a caption set with /caption
+        caption = load_post(n).get("caption")
     found = tw.find_tweet(issue_text)
     if not found:
         comment(n, "❌ 找不到推文連結（需要 x.com 或 twitter.com 的 /status/ 連結）。")
@@ -217,6 +239,8 @@ def cmd_prepare(n: int):
         "status": "pending",
         "created_at": now().isoformat(),
     }
+    if caption:
+        post["caption"] = caption
     try:
         post["translation"], post["model"] = tr.translate(post["name"], post["handle"], post["original"], CFG)
     except tr.TranslateError as e:
@@ -240,6 +264,8 @@ def cmd_prepare(n: int):
             blockers.append("原文可能被截斷")
         if post.get("has_media"):
             blockers.append("推文附有圖片／影片，圖卡上看不到")
+        if caption_too_long(post):
+            blockers.append(f"說明欄超過 Instagram 上限 {IG_CAPTION_LIMIT} 字，請用 `/caption` 縮短")
         if blockers:
             comment(n, f"⏸️ 你要求 `{auto}`，但這則需要先人工確認：" + "、".join(blockers)
                     + f"。\n確認預覽沒問題後，留言 `{auto}` 即可。")
@@ -278,7 +304,7 @@ def cmd_command(n: int, body: str):
             return
         post["caption"] = arg
         full = build_caption(post)
-        if len(full) > IG_CAPTION_LIMIT:
+        if caption_too_long(post):
             comment(n, f"❌ 說明欄太長（{len(full)} 字，Instagram 上限 {IG_CAPTION_LIMIT} 字，含原文連結）。")
             return
         save_post(n, post)
@@ -297,6 +323,9 @@ def cmd_command(n: int, body: str):
     elif cmd in ("/approve", "/now"):
         if not post.get("image_sha"):
             comment(n, "❌ 還沒有可發布的圖片，請先 `/edit` 提供譯文。")
+            return
+        if caption_too_long(post):
+            comment(n, f"❌ 說明欄超過 Instagram 上限 {IG_CAPTION_LIMIT} 字（含原文連結），請先用 `/caption` 縮短。")
             return
         post["status"] = "approved"
         post["approved_at"] = now().isoformat()

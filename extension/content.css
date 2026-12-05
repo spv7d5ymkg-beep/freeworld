@@ -31,6 +31,23 @@
 }
 .fw-title { font-weight: 700; margin-bottom: 4px; }
 .fw-url { color: #8899a6; font-size: 12px; word-break: break-all; margin-bottom: 12px; }
+.fw-caption {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  min-height: 64px;
+  max-height: 200px;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid #38444d;
+  background: #192734;
+  color: #fff;
+  font: 13px/1.4 "Noto Sans TC", "PingFang TC", sans-serif;
+}
+.fw-caption::placeholder { color: #8899a6; }
+.fw-caption:focus { outline: none; border-color: #1d9bf0; }
 .fw-row { display: flex; gap: 8px; margin-bottom: 8px; }
 .fw-btn {
   flex: 1;

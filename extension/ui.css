@@ -12,6 +12,21 @@ h1 { font-size: 20px; margin: 0 0 24px; }
 .brand { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
 .muted { color: #8899a6; font-size: 12px; word-break: break-all; }
 label { display: block; font-weight: 700; margin: 16px 0 6px; }
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  resize: vertical;
+  border-radius: 8px;
+  border: 1px solid #38444d;
+  background: #192734;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+}
+textarea::placeholder { color: #8899a6; }
 input {
   width: 100%;
   padding: 10px 12px;

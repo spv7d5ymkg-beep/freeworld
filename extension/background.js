@@ -11,9 +11,21 @@ function canonical(url) {
   return m ? `https://x.com/${m[1]}/status/${m[2]}` : null;
 }
 
-async function sendTweet(url, now) {
+// Instagram allows 2,200 characters; the pipeline appends "原文：<tweet link>" (~60).
+const CAPTION_MAX = 2100;
+
+function issueBody(tweet, now, caption) {
+  let body = now ? `${tweet} /now` : tweet;
+  // Everything after the /caption line is the caption (the pipeline never reads commands from it).
+  if (caption) body += `\n\n/caption\n${caption}`;
+  return body;
+}
+
+async function sendTweet(url, now, caption) {
   const tweet = canonical(url);
   if (!tweet) return { ok: false, error: "這不是推文連結（需要 /status/ 網址）" };
+  caption = (caption || "").trim();
+  if (caption.length > CAPTION_MAX) return { ok: false, error: `說明欄太長（${caption.length} 字，上限 ${CAPTION_MAX}）` };
   const { repo, token } = await settings();
   if (!token) {
     chrome.runtime.openOptionsPage();
@@ -27,7 +39,7 @@ async function sendTweet(url, now) {
         Accept: "application/vnd.github+json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ title: now ? "推文 /now" : "推文", body: now ? `${tweet} /now` : tweet }),
+      body: JSON.stringify({ title: now ? "推文 /now" : "推文", body: issueBody(tweet, now, caption) }),
     });
     if (!r.ok) {
       const text = await r.text();
@@ -43,7 +55,7 @@ async function sendTweet(url, now) {
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg && msg.type === "send") {
-    sendTweet(msg.url, !!msg.now).then(reply);
+    sendTweet(msg.url, !!msg.now, msg.caption).then(reply);
     return true; // async reply
   }
 });

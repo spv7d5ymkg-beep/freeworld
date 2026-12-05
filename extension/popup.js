@@ -16,13 +16,14 @@ chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
   }
   $("url").textContent = url.replace(/^https:\/\//, "").split("?")[0];
   $("actions").hidden = false;
+  $("caption").hidden = false;
 
   const send = (now) => {
-    $("preview").disabled = $("now").disabled = true;
+    $("preview").disabled = $("now").disabled = $("caption").disabled = true;
     show("送出中…", true);
-    chrome.runtime.sendMessage({ type: "send", url, now }, (res) => {
+    chrome.runtime.sendMessage({ type: "send", url, now, caption: $("caption").value }, (res) => {
       if (res && res.ok) show(now ? `已送出 #${res.number}，產生圖片後直接發布。` : `已送出 #${res.number}，1–2 分鐘後到 GitHub 看預覽。`, true);
-      else { show("沒送出：" + ((res && res.error) || "未知錯誤"), false); $("preview").disabled = $("now").disabled = false; }
+      else { show("沒送出：" + ((res && res.error) || "未知錯誤"), false); $("preview").disabled = $("now").disabled = $("caption").disabled = false; }
     });
   };
   $("preview").addEventListener("click", () => send(false));

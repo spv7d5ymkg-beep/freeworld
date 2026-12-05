@@ -33,12 +33,18 @@
     panel.innerHTML = `
       <div class="fw-title">送到自由世界</div>
       <div class="fw-url"></div>
+      <textarea class="fw-caption" rows="3" maxlength="2100" placeholder="說明欄（選填）"></textarea>
       <div class="fw-row">
         <button class="fw-btn fw-preview">先預覽</button>
         <button class="fw-btn fw-now">直接發</button>
       </div>
       <button class="fw-btn fw-cancel">取消</button>`;
     panel.querySelector(".fw-url").textContent = url.replace("https://", "");
+    const captionBox = panel.querySelector(".fw-caption");
+    // Keep X's keyboard shortcuts (j/k/l/n…) from firing while typing; Escape still closes the panel.
+    for (const type of ["keydown", "keyup", "keypress"]) {
+      captionBox.addEventListener(type, (e) => e.key !== "Escape" && e.stopPropagation());
+    }
     document.body.appendChild(panel);
     const top = window.scrollY + anchorRect.bottom + 6;
     const left = window.scrollX + anchorRect.right - panel.offsetWidth;
@@ -46,9 +52,9 @@
     panel.style.left = `${Math.max(8, Math.min(left, window.scrollX + innerWidth - panel.offsetWidth - 8))}px`;
 
     const send = (now) => {
-      panel.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      panel.querySelectorAll("button, textarea").forEach((b) => (b.disabled = true));
       panel.querySelector(".fw-title").textContent = "送出中…";
-      chrome.runtime.sendMessage({ type: "send", url, now }, (res) => {
+      chrome.runtime.sendMessage({ type: "send", url, now, caption: captionBox.value }, (res) => {
         closePanels();
         if (res && res.ok) {
           toast(now ? `已送出 #${res.number}，產生圖片後會直接發布` : `已送出 #${res.number}，1–2 分鐘後到 GitHub 看預覽`, true);
