@@ -7,12 +7,14 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "approved",
+  "status": "posted",
   "created_at": "2026-12-05T17:37:40.006942+08:00",
   "translation": "如果你不支援以色列。\n\n你就是在否認猶太人大屠殺。\n\n超過800萬人喪生（被毒氣毒死）。\n\n懺悔並道歉吧。",
   "model": "gemini-flash-latest",
   "image": "images/14.jpg",
   "image_sha": "19c775a515007918e9f2b3c14b00012b6b7decb7",
   "approved_at": "2026-12-05T17:38:03.711891+08:00",
-  "post_now": true
+  "post_now": true,
+  "posted_at": "2026-12-05T17:38:16.547171+08:00",
+  "permalink": "https://www.instagram.com/p/Dgj-atGDZdH/"
 }
