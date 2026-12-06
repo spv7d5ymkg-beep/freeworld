@@ -14,6 +14,6 @@
   "model": "gemini-flash-latest",
   "image": "images/17.jpg",
   "image_sha": "55a08eb34ca64960f97f9d332479b8572e9b94a8",
-  "approved_at": "2026-12-06T15:33:35.793203+08:00",
-  "post_now": false
+  "approved_at": "2026-12-06T15:50:59.857261+08:00",
+  "post_now": true
 }
