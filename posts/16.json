@@ -12,5 +12,6 @@
   "caption": "Didn't know that bibi was chinese",
   "translation": "前CIA探員麥克·貝克表示，傑佛瑞·艾普斯坦可能曾與俄羅斯或中國情報單位合作。",
   "model": "gemini-flash-latest",
-  "image": "images/16.jpg"
+  "image": "images/16.jpg",
+  "image_sha": "4f37e0dd440cb7b7224f57f007be1c67ed888fdb"
 }
