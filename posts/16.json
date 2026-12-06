@@ -1,0 +1,16 @@
+{
+  "url": "https://x.com/GlobeEyeNews/status/2129254096104456209",
+  "name": "Globe Eye News",
+  "handle": "GlobeEyeNews",
+  "date": "2026年12月5日",
+  "original": "Jeffrey Epstein may have been working with Russian or Chinese intelligence, says former CIA officer Mike Baker.",
+  "has_media": true,
+  "truncated": false,
+  "source": "fetch_oembed",
+  "status": "pending",
+  "created_at": "2026-12-06T12:05:15.910768+08:00",
+  "caption": "Didn't know that bibi was chinese",
+  "translation": "前CIA探員麥克·貝克表示，傑佛瑞·艾普斯坦可能曾與俄羅斯或中國情報單位合作。",
+  "model": "gemini-flash-latest",
+  "image": "images/16.jpg"
+}
