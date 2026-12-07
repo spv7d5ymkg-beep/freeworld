@@ -7,12 +7,14 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "approved",
+  "status": "posted",
   "created_at": "2026-12-07T13:21:35.055222+08:00",
   "translation": "別看川普平常不靠譜\n\n這次華人廚師事件\n\n他是政客裡唯一的正常人\n\n什麼狗屁魯比奧，吹得跟寶一樣，屁也不放一個\n\n在這個古巴仔眼裡，亞裔不算人，黑人選票多而得罪不起\n\n下屆誰投他，咱瞧不起誰",
   "model": "gemini-flash-lite-latest",
   "image": "images/19.jpg",
   "image_sha": "a7f59dac5657c021ffe4833f6e34f8171c10684c",
   "approved_at": "2026-12-07T13:24:10.027747+08:00",
-  "post_now": true
+  "post_now": true,
+  "posted_at": "2026-12-07T13:24:29.218349+08:00",
+  "permalink": "https://www.instagram.com/p/Dgoq841jwTu/"
 }
