@@ -7,12 +7,14 @@
   "has_media": false,
   "truncated": false,
   "source": "fetch_oembed",
-  "status": "approved",
+  "status": "posted",
   "created_at": "2026-12-07T08:53:24.402673+08:00",
   "translation": "我呼籲抵制所有亞裔開的店鋪。\n\n餐廳、商店、自助洗衣店、美甲店、美髮用品店、乾洗店……全部都算。\n\n他們老是覺得黑人恨他們（明明白人對他們施暴得更兇），所以我建議我們乾脆做給他們看。",
   "model": "gemini-flash-lite-latest",
   "image": "images/18.jpg",
   "image_sha": "b50c5495a57b33664b1d85253d60a7d9307a651e",
   "approved_at": "2026-12-07T08:56:24.408830+08:00",
-  "post_now": true
+  "post_now": true,
+  "posted_at": "2026-12-07T08:56:41.012234+08:00",
+  "permalink": "https://www.instagram.com/p/DgoMTp1DdZ9/"
 }
